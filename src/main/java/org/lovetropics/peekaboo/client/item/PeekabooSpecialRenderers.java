@@ -1,15 +1,15 @@
 package org.lovetropics.peekaboo.client.item;
 
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
+import com.mojang.serialization.MapCodec;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import org.lovetropics.peekaboo.PeekabooMod;
 
-@EventBusSubscriber(modid = PeekabooMod.ID, value = Dist.CLIENT)
 public class PeekabooSpecialRenderers {
-    @SubscribeEvent
-    public static void register(RegisterSpecialModelRendererEvent event) {
-        event.register(PeekabooMod.identifier("mob_item"), MobItemSpecialRenderer.Unbaked.MAP_CODEC);
-    }
+
+    public static final DeferredClientRegister<SpecialModelRenderer.Unbaked<?>, MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> REGISTER = new DeferredClientRegister<>(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, PeekabooMod.ID);
+
+    private static final DeferredHolder<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>, MapCodec<MobItemSpecialRenderer.Unbaked>> MOB_ITEM = REGISTER.register("mob_item", () -> MobItemSpecialRenderer.Unbaked.MAP_CODEC);
 }

@@ -5,11 +5,12 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.ResourceArgument;
-import net.minecraft.commands.synchronization.SuggestionProviders;
+import net.minecraft.commands.suggestions.SuggestSummonableEntities;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -36,16 +37,16 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.UnaryOperator;
 
-import static com.mojang.brigadier.arguments.BoolArgumentType.bool;
-import static com.mojang.brigadier.arguments.BoolArgumentType.getBool;
-import static com.mojang.brigadier.arguments.FloatArgumentType.floatArg;
-import static com.mojang.brigadier.arguments.FloatArgumentType.getFloat;
 import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
+import static net.minecraft.commands.arguments.BooleanArgument.bool;
+import static net.minecraft.commands.arguments.BooleanArgument.getBool;
 import static net.minecraft.commands.arguments.ComponentArgument.getResolvedComponent;
 import static net.minecraft.commands.arguments.ComponentArgument.textComponent;
 import static net.minecraft.commands.arguments.CompoundTagArgument.compoundTag;
 import static net.minecraft.commands.arguments.CompoundTagArgument.getCompoundTag;
+import static net.minecraft.commands.arguments.FloatArgument.floatArg;
+import static net.minecraft.commands.arguments.FloatArgument.getFloat;
 import static net.minecraft.commands.arguments.GameProfileArgument.gameProfile;
 import static net.minecraft.commands.arguments.GameProfileArgument.getGameProfiles;
 import static net.minecraft.commands.arguments.ResourceArgument.getSummonableEntityType;
@@ -57,10 +58,10 @@ public class DisguiseCommand {
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
         event.getDispatcher().register(literal("disguise")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                 .then(literal("as")
-                        .then(argument("entity", ResourceArgument.resource(event.getBuildContext(), Registries.ENTITY_TYPE))
-                                .suggests(SuggestionProviders.cast(SuggestionProviders.SUMMONABLE_ENTITIES))
+                        .then(argument("entity", ResourceArgument.resource(Registries.ENTITY_TYPE))
+                                .suggests(SuggestSummonableEntities.suggestSummonableEntities())
                                 .executes(context -> disguiseAsEntity(context, getSummonableEntityType(context, "entity"), new CompoundTag()))
                                 .then(argument("nbt", compoundTag())
                                         .executes(context -> disguiseAsEntity(context, getSummonableEntityType(context, "entity"), getCompoundTag(context, "nbt")))
@@ -79,7 +80,7 @@ public class DisguiseCommand {
                 )
                 .then(literal("name")
                         .then(literal("as")
-                                .then(argument("name", textComponent(event.getBuildContext()))
+                                .then(argument("name", textComponent())
                                         .executes(context -> disguiseName(context, getResolvedComponent(context, "name")))
                                 )
                         )

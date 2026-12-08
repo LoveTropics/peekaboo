@@ -48,7 +48,7 @@ public final class DisguiseBehavior {
                     originalDimensions.width(),
                     originalDimensions.height(),
                     // Don't let the eye height leave the player bounds, it just causes clipping
-                    Mth.clamp(disguiseDimensions.eyeHeight(), EYE_BOUNDS_BUFFER, originalDimensions.height() - EYE_BOUNDS_BUFFER),
+                    Math.clamp(disguiseDimensions.eyeHeight(), EYE_BOUNDS_BUFFER, originalDimensions.height() - EYE_BOUNDS_BUFFER),
                     disguiseDimensions.attachments(),
                     originalDimensions.fixed()
             );

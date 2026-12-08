@@ -11,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.attachment.AttachmentSync;
@@ -24,6 +25,7 @@ import org.jspecify.annotations.Nullable;
 import org.lovetropics.peekaboo.api.Disguise;
 import org.lovetropics.peekaboo.api.EntityDisguiseHolder;
 import org.lovetropics.peekaboo.api.PeekabooApi;
+import org.lovetropics.peekaboo.client.item.PeekabooSpecialRenderers;
 import org.lovetropics.peekaboo.disguise.DisguiseBehavior;
 import org.lovetropics.peekaboo.item.PeekabooItems;
 import org.lovetropics.peekaboo.network.DisguiseSynchronizer;
@@ -67,11 +69,15 @@ public class PeekabooMod {
 
     public static final TagKey<AttachmentType<?>> COPY_RENDER_ATTACHMENTS = TagKey.create(AttachmentSync.SYNCED_ATTACHMENT_TYPES.key(), identifier("copy_render_attachments"));
 
-    public PeekabooMod(IEventBus modBus) {
+    public PeekabooMod(IEventBus modBus, Dist dist) {
         PeekabooDataComponents.REGISTER.register(modBus);
         PeekabooItems.REGISTER.register(modBus);
         TAB_REGISTER.register(modBus);
         ATTACHMENT_TYPES.register(modBus);
+
+        if (dist == Dist.CLIENT) {
+            PeekabooSpecialRenderers.REGISTER.register(modBus);
+        }
 
         PeekabooApi.registerImpl(new PeekabooApi.Impl() {
             @Override
